@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="flappybird-build" content="v1.0">
+
+    <meta name="description" content="Duc Chu Game - Computer Programming Student">
+    <title>Duc Chu Portfolio :: Game</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+      canvas {
+        border: 1px solid #d3d3d3;
+        background-color: #f1f1f1;
+        background-image: url("blue sky.jpg");
+        background-size: cover;
+        background-position: center;
+        border: 4px solid #2bb3c2;
+        border-radius: 20px;
+        box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.35);
+      }
+   </style>
+</head>
+
+<body onload="startGame()">
+
+    <header>
+        <a href="index.html" class="title">
+            <h1>Duc Chu</h1>
+        </a>
+    </header>
+
+    <nav>
+         <ul>
+            <li><a href="index.html">Home</a>&nbsp;&nbsp;</li>
+            <li><a href="portfolio.html">Portfolio</a>&nbsp;&nbsp;</li>
+            <li><a href="resume.html">Resume</a>&nbsp;&nbsp;</li>
+            <li><a href="game.html">Game</a>&nbsp;&nbsp;</li>
+        </ul>
+    </nav>
+
+<div class="home-hero">
+        <h1>JavaScript Flappy Bird Game</h1>
+  </div>
+
+
+
+<main class="game-page">
+
+  <div class="class-policy"></div>
+
+<p>I made this game while completing the <a href="https://www.w3schools.com/js/"> W3 Schools JavaScript tutorial</a>. Then I enhanced
+the game by making it larger, adding CSS, and a background image to the game.</p>
+
+<h2 class="game-instructions">Use the FLAP WINGS button to stay in the air.
+    How long can you fly?</h2>
+
+  <!--This is the div that JavaScript will put the game into -->
+  <div id="game" ></div>
+
+  <!--This is where the accelerate button is right now, in a div with a class of game-controls -->
+
+  <!-- Desktop controls: uses mouse events -->
+<div class="game-controls desktop">
+    <button class="myButton" onmousedown="accelerate(-0.2)" onmouseup="accelerate(0.05)">FLAPWINGS</button>
+    <a href=""><button class="myButton">PLAY AGAIN</button></a>
+</div>
+
+<!-- Mobile controls: uses touch events -->
+<div class="game-controls mobile">
+    <button class="myButton" ontouchstart="accelerate(-0.2)" ontouchend="accelerate(0.05)">FLAP WINGS</button>
+    <a href=""><button class="myButton">PLAY AGAIN</button></a>
+</div>
+
+  <!-- This is the JavaScript for the game. Keep it in the <main> section-->
+   <script>
+      var myGamePiece;
+      var myObstacles = [];
+      var myScore;
+      var gameWidth = 640;
+      var gameHeight = 360;
+
+      /* If the screen is less than 768px wide, use a smaller canvas */
+      if (window.innerWidth < 768) {
+          gameWidth = 300;
+          gameHeight = 300;
+}
+      
+      function startGame() {
+
+          myGamePiece = new component(30, 30, "black", 10, 120);
+          myGamePiece.gravity = 0.05;
+          myScore = new component("30px", "Consolas", "black", 420, 40, "text");
+          myGameArea.start();
+      }
+      
+      var myGameArea = {
+          canvas : document.createElement("canvas"),
+          start : function() {
+              this.canvas.width = gameWidth;
+              this.canvas.height = gameHeight;
+              this.context = this.canvas.getContext("2d");
+              var myGame = document.getElementById("game");
+              myGame.insertBefore(this.canvas, myGame.childNodes[0]);        
+              this.frameNo = 0;
+              this.interval = setInterval(updateGameArea, 20);
+           },
+          clear : function() {
+              this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          },
+
+          stop : function() {
+              clearInterval(this.interval);
+          },
+
+
+      }
+      
+      function component(width, height, color, x, y, type) {
+          this.type = type;
+          this.score = 0;
+          this.width = width;
+          this.height = height;
+          this.speedX = 0;
+          this.speedY = 0;    
+          this.x = x;
+          this.y = y;
+          this.gravity = 0;
+          this.gravitySpeed = 0;
+          this.update = function() {
+              ctx = myGameArea.context;
+              if (this.type == "text") {
+                  ctx.font = this.width + " " + this.height;
+                  ctx.fillStyle = color;
+                  ctx.fillText(this.text, this.x, this.y);
+              } else {
+                  ctx.fillStyle = color;
+                  ctx.fillRect(this.x, this.y, this.width, this.height);
+              }
+          }
+          this.newPos = function() {
+              this.gravitySpeed += this.gravity;
+              this.x += this.speedX;
+              this.y += this.speedY + this.gravitySpeed;
+              this.hitBottom();
+              this.hitTop();
+          }
+          this.hitBottom = function() {
+              var rockbottom = myGameArea.canvas.height - this.height;
+              if (this.y > rockbottom) {
+                  this.y = rockbottom;
+                  this.gravitySpeed = 0;
+              }
+           }
+           this.hitTop = function() {
+              if (this.y < 0) {
+              this.y = 0;
+              this.gravitySpeed = 0;
+              }
+            }
+          this.crashWith = function(otherobj) {
+              var myleft = this.x;
+              var myright = this.x + (this.width);
+              var mytop = this.y;
+              var mybottom = this.y + (this.height);
+              var otherleft = otherobj.x;
+              var otherright = otherobj.x + (otherobj.width);
+              var othertop = otherobj.y;
+              var otherbottom = otherobj.y + (otherobj.height);
+              var crash = true;
+              if ((mybottom < othertop) || (mytop > otherbottom) || (myright < otherleft) || (myleft > otherright)) {
+                  crash = false;
+              }
+              return crash;
+          }
+      }
+      
+      function updateGameArea() {
+          var x, height, gap, minHeight, maxHeight, minGap, maxGap;
+          for (i = 0; i < myObstacles.length; i += 1) {
+              if (myGamePiece.crashWith(myObstacles[i])) {
+                   myGameArea.stop( );
+                  return;
+              } 
+          }
+          myGameArea.clear();
+          myGameArea.frameNo += 1;
+          if (myGameArea.frameNo == 1 || everyinterval(150)) {
+              x = myGameArea.canvas.width;
+              minHeight = 20;
+              maxHeight = 200;
+              height = Math.floor(Math.random()*(maxHeight-minHeight+1)+minHeight);
+              minGap = 50;
+              maxGap = 200;
+              gap = Math.floor(Math.random()*(maxGap-minGap+1)+minGap);
+              myObstacles.push(new component(20, height, "#333333", x, 0));
+              myObstacles.push(new component(20, x - height - gap, "#333333", x, height + gap));
+          }
+          for (i = 0; i < myObstacles.length; i += 1) {
+              myObstacles[i].x += -1;
+              myObstacles[i].update();
+          }
+          myScore.text="SCORE: " + myGameArea.frameNo;
+          myScore.update();
+          myGamePiece.newPos();
+          myGamePiece.update();
+      }
+      
+      function everyinterval(n) {
+          if ((myGameArea.frameNo / n) % 1 == 0) {return true;}
+          return false;
+      }
+      
+      function accelerate(n) {
+          myGamePiece.gravity = n;
+      }
+   </script>
+   <!--Insert the closing </main> and your <footer> here. -->
+  </main>
+
+    <footer>
+            <div class="row footer1000">
+                <div class="col-sm-6">
+                   <p>This website is a sample portfolio website made for students at Saint Paul College.</p>
+
+
+                </div>
+
+            <div class="col-sm-6">
+                    <div class="footer-icons">
+                        <h3>Let's Connect</h3>
+
+                        <a href="+1 (334)524-2076" target="_blank">
+                        <h4><i class="fa fa-phone" aria-hidden="true"></i>Phone Number</h4>
+
+
+                        <a href="https://www.linkedin.com/in/duc-chu/" target="_blank">
+                        <h4><i class="fa fa-linkedin" aria-hidden="true"></i> Connect on Linkedln</h4>
+
+                        <a href="mailto:duc.chu@mysaintpaul.edu" target="_blank">
+                        <h4><i class="fa fa-envelope" aria-hidden="true"></i> Email</h4>
+                    </a>
+                    </div>
+                
+            </div>
+
+
+
+        
+        <small>&copy; 2025 Duc Chu. All rights reserved.</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+</body>
+</html> 
